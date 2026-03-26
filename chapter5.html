@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第五章：最佳实践 - Claude Code × OpenSpec</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Claude Code <span class="logo-highlight">×</span> OpenSpec</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="chapter1.html">入门基础</a></li>
+        <li><a href="chapter2.html">核心概念</a></li>
+        <li><a href="chapter3.html">实战进阶</a></li>
+        <li><a href="chapter4.html">高级技巧</a></li>
+        <li><a href="chapter5.html" class="active">最佳实践</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle">☰</button>
+    </div>
+  </nav>
+  <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>第五章</span>
+      </div>
+      <div class="chapter-label">Chapter 05 · 高级</div>
+      <h1>最佳实践</h1>
+      <p>工程化规范、团队协作模式、CI/CD 集成以及常见问题解决方案。</p>
+    </div>
+  </section>
+
+  <div class="content-layout">
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <h4>本章目录</h4>
+        <ul>
+          <li><a href="#spec-writing" class="active">规格编写规范</a></li>
+          <li><a href="#team-workflow">团队协作规范</a></li>
+          <li><a href="#git-integration">Git 集成实践</a></li>
+          <li><a href="#cicd">CI/CD 集成</a></li>
+          <li><a href="#antipatterns">反模式警示</a></li>
+          <li><a href="#faq">常见问题 FAQ</a></li>
+          <li><a href="#checklist">实施检查清单</a></li>
+          <li><a href="#summary">本章小结</a></li>
+        </ul>
+        <div class="sidebar-sep"></div>
+        <h4>章节导航</h4>
+        <ul>
+          <li><a href="chapter4.html">← 高级技巧</a></li>
+          <li><a href="index.html">← 返回首页</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="article">
+
+      <h2 id="spec-writing">规格编写规范</h2>
+
+      <h3>原则一：需求描述行为，不描述实现</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">规格写法对比</span>
+        </div>
+        <pre><code><span class="cmnt"># ❌ 错误：描述实现细节</span>
+- **MUST** 使用 Redis SETEX 命令将 token 存储，key 为 "token:{userId}"，
+  TTL 为 900 秒
+
+<span class="cmnt"># ✅ 正确：描述行为</span>
+- **MUST** Access Token 有效期为 15 分钟
+- **MUST** Token 过期后访问受保护资源返回 HTTP 401
+
+<span class="cmnt"># ❌ 错误：指定数据库操作</span>
+- **MUST** 执行 SELECT * FROM users WHERE email = ?
+
+<span class="cmnt"># ✅ 正确：描述验证行为</span>
+- **MUST** 验证用户邮箱是否已注册（大小写不敏感）</code></pre>
+      </div>
+
+      <h3>原则二：场景要可测试</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">场景写法对比</span>
+        </div>
+        <pre><code><span class="cmnt"># ❌ 模糊场景</span>
+**场景：登录失败**
+用户登录失败时应该显示错误。
+
+<span class="cmnt"># ✅ 可测试场景</span>
+**场景：密码错误时的响应**
+**Given** 用户 "alice@example.com" 已注册且账户未被锁定
+**When** 提交登录请求，密码为 "WrongPassword"
+**Then** 返回 HTTP 401
+**And** 响应 body 为 {"error": "invalid_credentials"}
+**And** 不透露具体失败原因（邮箱不存在 vs 密码错误）</code></pre>
+      </div>
+
+      <h3>原则三：合理使用 RFC 2119 关键词</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">RFC 2119 使用示例</span>
+        </div>
+        <pre><code><span class="cmnt"># ✅ 好的示例</span>
+安全相关（硬性要求）：
+- **MUST** 密码使用 bcrypt 存储
+- **MUST NOT** 在日志中记录明文密码
+
+性能优化（推荐但非强制）：
+- **SHOULD** 缓存用户权限列表（TTL 5分钟）
+
+扩展功能（可选）：
+- **MAY** 支持记住登录状态（30天）
+
+<span class="cmnt"># ❌ 避免：把所有需求都写成 MUST</span>
+- **MUST** 显示用户头像（头像是可选的，应用 MAY）
+- **MUST** 支持暗色模式（非核心功能，应用 SHOULD）</code></pre>
+      </div>
+
+      <h3>原则四：规格要与代码保持同步</h3>
+
+      <div class="callout warning">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-content">
+          <h4>规格腐化是最大风险</h4>
+          <p>当代码修改后忘记更新规格，规格就失去了权威性。建议在 PR 流程中强制要求：如果修改了某模块代码，必须同时更新或创建对应的 Change。</p>
+        </div>
+      </div>
+
+      <h2 id="team-workflow">团队协作规范</h2>
+
+      <h3>推荐的团队分工模式</h3>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">👨‍💼</div>
+          <h4>产品/需求方</h4>
+          <p>负责 <code>proposal.md</code> 的撰写，明确"为什么做"和"成功标准"。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👷</div>
+          <h4>开发负责人</h4>
+          <p>负责 <code>spec.md</code> 和 <code>technical-design.md</code>，细化"做什么"和"怎么做"。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h4>Claude Code</h4>
+          <p>负责生成初稿和执行 <code>tasks.md</code>，人工审核和修正后正式使用。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h4>测试/QA</h4>
+          <p>基于 <code>spec.md</code> 中的场景编写测试用例，确保实现符合规格。</p>
+        </div>
+      </div>
+
+      <h3>PR 流程规范</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>每个 PR 对应一个 Change</h4>
+            <p>PR 标题包含 Change ID，如 <code>feat: add-oauth-login</code>，reviewer 可以快速找到对应规格。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>PR 描述引用规格</h4>
+            <p>PR 描述中附上 <code>changes/</code> 目录链接，让 reviewer 先看规格再看代码。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>verify 报告随 PR 附上</h4>
+            <p>在 PR 中附上 <code>/opsx:verify</code> 的输出报告，证明实现与规格一致。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>archive 后才能 merge</h4>
+            <p>合并前运行 <code>/opsx:archive</code>，确保主规格已更新，形成闭环。</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="git-integration">Git 集成实践</h2>
+
+      <h3>推荐的 .gitignore 配置</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">.gitignore</span>
+        </div>
+        <pre><code><span class="cmnt"># OpenSpec 相关</span>
+<span class="cmnt"># ✅ 应该提交到 Git（团队共享）</span>
+<span class="cmnt"># specs/        - 主规格文档</span>
+<span class="cmnt"># changes/      - 变更文档</span>
+<span class="cmnt"># .openspec/    - 配置文件</span>
+
+<span class="cmnt"># ❌ 不需要提交</span>
+.openspec/cache/
+.openspec/tmp/</code></pre>
+      </div>
+
+      <h3>分支策略建议</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Git 分支策略</span>
+        </div>
+        <pre><code><span class="cmnt"># 推荐：每个 Change 对应一个 feature 分支</span>
+
+git checkout -b feature/add-oauth-login
+
+<span class="cmnt"># 在该分支上：</span>
+<span class="cmnt"># 1. 创建 changes/add-oauth-login/ 目录和文档</span>
+<span class="cmnt"># 2. 实现代码</span>
+<span class="cmnt"># 3. 运行 verify</span>
+<span class="cmnt"># 4. 提交 PR</span>
+
+<span class="cmnt"># PR 合并时执行 archive</span>
+<span class="cmnt"># specs/ 的更新也一同合并到 main</span></code></pre>
+      </div>
+
+      <h2 id="cicd">CI/CD 集成</h2>
+
+      <h3>GitHub Actions 示例</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">.github/workflows/openspec-validate.yml</span>
+        </div>
+        <pre><code><span class="attr">name</span>: <span class="str">OpenSpec Validation</span>
+
+<span class="attr">on</span>:
+  <span class="attr">pull_request</span>:
+    <span class="attr">paths</span>:
+      - <span class="str">'specs/**'</span>
+      - <span class="str">'changes/**'</span>
+
+<span class="attr">jobs</span>:
+  <span class="attr">validate</span>:
+    <span class="attr">runs-on</span>: <span class="str">ubuntu-latest</span>
+    <span class="attr">steps</span>:
+      - <span class="attr">uses</span>: <span class="str">actions/checkout@v4</span>
+
+      - <span class="attr">name</span>: <span class="str">Setup Node.js</span>
+        <span class="attr">uses</span>: <span class="str">actions/setup-node@v4</span>
+        <span class="attr">with</span>:
+          <span class="attr">node-version</span>: <span class="str">'20'</span>
+
+      - <span class="attr">name</span>: <span class="str">Install OpenSpec</span>
+        <span class="attr">run</span>: <span class="str">npm install -g @fission-ai/openspec@latest</span>
+
+      - <span class="attr">name</span>: <span class="str">Validate OpenSpec Documents</span>
+        <span class="attr">run</span>: <span class="str">openspec validate</span>
+
+      - <span class="attr">name</span>: <span class="str">Check Spec Status</span>
+        <span class="attr">run</span>: <span class="str">openspec status</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>CI 最佳实践</h4>
+          <p>在 CI 中运行 <code>openspec validate</code> 可以自动检查文档格式是否符合 Schema，防止格式错误的规格文档被合并。</p>
+        </div>
+      </div>
+
+      <h2 id="antipatterns">反模式警示</h2>
+
+      <p>以下是引入 OpenSpec 时常见的错误做法：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>反模式</th>
+              <th>问题</th>
+              <th>正确做法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>先写代码，后补规格</td>
+              <td>规格变成文档，失去驱动作用</td>
+              <td>先 propose/ff，再 apply</td>
+            </tr>
+            <tr>
+              <td>规格写得太详细（技术细节）</td>
+              <td>AI 受限于实现细节，无法发挥创造力</td>
+              <td>只写行为，不写实现</td>
+            </tr>
+            <tr>
+              <td>跳过 archive 步骤</td>
+              <td>主规格和 changes 割裂，难以维护</td>
+              <td>每次 PR 合并前执行 archive</td>
+            </tr>
+            <tr>
+              <td>一个 Change 塞太多功能</td>
+              <td>规格混乱，难以 Review 和回溯</td>
+              <td>每个 Change 单一职责</td>
+            </tr>
+            <tr>
+              <td>不更新过时的规格</td>
+              <td>规格腐化，AI 基于错误规格实现</td>
+              <td>代码变更时同步更新规格</td>
+            </tr>
+            <tr>
+              <td>跳过 verify 步骤</td>
+              <td>实现与规格悄悄偏离</td>
+              <td>每次 apply 后运行 verify</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="faq">常见问题 FAQ</h2>
+
+      <h3>Q1：OpenSpec 适合小型个人项目吗？</h3>
+      <p>
+        适合！即使是个人项目，OpenSpec 也有价值：几周后再修改代码时，
+        规格文档帮助你快速回忆决策背景。从 Core 模式开始，只用 4 个命令即可。
+      </p>
+
+      <h3>Q2：已有的项目中途引入 OpenSpec 麻烦吗？</h3>
+      <p>
+        不麻烦。推荐渐进式引入：先用 <code>/opsx:explore</code> 为最核心的模块逆向生成规格，
+        新功能从此开始全部走 Change 流程。不需要一次性文档化所有代码。
+      </p>
+
+      <h3>Q3：规格文档由人写还是 AI 写？</h3>
+      <p>
+        推荐"AI 生成初稿，人工审核修正"。<code>/opsx:propose</code> 和 <code>/opsx:ff</code>
+        生成的文档质量很高，但人工 Review 确保关键决策（安全、性能、业务规则）正确。
+      </p>
+
+      <h3>Q4：规格文档需要多详细？</h3>
+      <p>
+        原则是"足够 AI 正确实现，但不限制具体实现方式"。
+        通常 2-3 页的 spec.md + 详细的场景覆盖即可。避免写成"设计文档"或"API 文档"。
+      </p>
+
+      <h3>Q5：团队成员不熟悉 OpenSpec 怎么办？</h3>
+      <p>
+        由技术负责人先熟悉，在第一个真实 Change 中带着团队走一遍完整流程。
+        OpenSpec 的设计非常直观，大多数团队 1-2 个 Change 后就能独立使用。
+      </p>
+
+      <h3>Q6：OpenSpec 与 Jira、Linear 等任务管理工具冲突吗？</h3>
+      <p>
+        不冲突，互补。Jira/Linear 管理任务状态和进度，OpenSpec 管理需求规格和实现细节。
+        可以在 Jira 卡片中链接对应的 Change 目录。
+      </p>
+
+      <h2 id="checklist">实施检查清单</h2>
+
+      <p>引入 OpenSpec 的完整检查清单：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">OpenSpec 实施检查清单</span>
+        </div>
+        <pre><code><span class="kw">## 基础设置</span>
+- [ ] 安装 Node.js 20+
+- [ ] 全局安装 @fission-ai/openspec@latest
+- [ ] 在项目根目录运行 openspec init
+- [ ] 确认 Claude Code 已集成（.claude/commands/ 目录存在）
+- [ ] 将 specs/ 和 changes/ 目录提交到 Git
+
+<span class="kw">## 第一个 Change</span>
+- [ ] 选择一个真实但小型的需求作为练习
+- [ ] 运行 /opsx:propose 或 /opsx:ff 生成文档
+- [ ] 人工 Review 生成的规格，按需修改
+- [ ] 运行 /opsx:apply 实现代码
+- [ ] 运行 /opsx:verify 检查一致性
+- [ ] 运行 /opsx:archive 归档
+
+<span class="kw">## 团队规范</span>
+- [ ] 制定团队规格编写规范（参考本章）
+- [ ] 将 openspec validate 加入 CI 流程
+- [ ] PR 模板中加入规格链接字段
+- [ ] 确定 archive 的时机（PR 合并时/合并后）
+
+<span class="kw">## 进阶（可选）</span>
+- [ ] 切换到 Expanded 模式
+- [ ] 创建团队专属 Schema
+- [ ] 为核心模块补充逆向规格文档
+- [ ] 建立规格 Review 轮转机制</code></pre>
+      </div>
+
+      <h2 id="summary">本章小结 & 课程总结</h2>
+
+      <div class="highlight-box">
+        <h3>本章要点</h3>
+        <ul>
+          <li>规格描述行为，不描述实现——给 AI 最大自由度</li>
+          <li>场景要可测试：Given/When/Then + 具体数值</li>
+          <li>合理使用 RFC 2119：MUST 只用于真正硬性要求</li>
+          <li>团队分工：产品写提案，开发写规格，Claude Code 写代码</li>
+          <li>CI 集成：<code>openspec validate</code> 防止格式错误</li>
+          <li>6 大反模式：先写代码、规格过详、跳过归档等</li>
+        </ul>
+      </div>
+
+      <div class="highlight-box">
+        <h3>课程总结：你的 OpenSpec 学习路径</h3>
+        <ul>
+          <li><strong>第一章</strong>：理解规格驱动理念，安装配置，第一个 propose→apply→archive</li>
+          <li><strong>第二章</strong>：掌握 Specs/Changes/Delta 三大支柱，熟悉规格文档格式</li>
+          <li><strong>第三章</strong>：通过真实案例（认证系统、订单 API）掌握完整工作流</li>
+          <li><strong>第四章</strong>：扩展模式命令、verify 质量保障、自定义 Schema</li>
+          <li><strong>第五章</strong>：团队规范、CI/CD 集成、常见问题解决</li>
+        </ul>
+        <p style="margin-top: 16px; color: var(--text-muted);">
+          现在，你已经具备了在真实项目中使用 Claude Code + OpenSpec 的完整知识。
+          开始实践吧！
+        </p>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter4.html" class="chapter-nav-btn prev">
+          <span class="nav-hint">← 上一章</span>
+          <span class="nav-title">高级技巧</span>
+        </a>
+        <a href="index.html" class="chapter-nav-btn next">
+          <span class="nav-hint">完成 →</span>
+          <span class="nav-title">返回课程首页</span>
+        </a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Claude Code × OpenSpec 教程</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Fission-AI/OpenSpec" target="_blank">OpenSpec GitHub</a>
+          <a href="index.html">返回首页</a>
+        </div>
+      </div>
+      <p class="footer-copy">基于 OpenSpec 开源项目整理 · 仅供学习参考</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

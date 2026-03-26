@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第四章：高级技巧 - Claude Code × OpenSpec</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Claude Code <span class="logo-highlight">×</span> OpenSpec</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="chapter1.html">入门基础</a></li>
+        <li><a href="chapter2.html">核心概念</a></li>
+        <li><a href="chapter3.html">实战进阶</a></li>
+        <li><a href="chapter4.html" class="active">高级技巧</a></li>
+        <li><a href="chapter5.html">最佳实践</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle">☰</button>
+    </div>
+  </nav>
+  <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>第四章</span>
+      </div>
+      <div class="chapter-label">Chapter 04 · 高级</div>
+      <h1>高级技巧</h1>
+      <p>探索扩展命令集、自定义 Schema、verify 质量验证以及团队规模化使用方案。</p>
+    </div>
+  </section>
+
+  <div class="content-layout">
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <h4>本章目录</h4>
+        <ul>
+          <li><a href="#expanded-mode" class="active">扩展模式命令集</a></li>
+          <li><a href="#verify">verify 质量验证</a></li>
+          <li><a href="#ff-mode">快速通道（/opsx:ff）</a></li>
+          <li><a href="#custom-schema">自定义 Schema</a></li>
+          <li><a href="#cli-advanced">CLI 高级用法</a></li>
+          <li><a href="#workflow-patterns">工作流模式大全</a></li>
+          <li><a href="#summary">本章小结</a></li>
+        </ul>
+        <div class="sidebar-sep"></div>
+        <h4>章节导航</h4>
+        <ul>
+          <li><a href="chapter3.html">← 实战进阶</a></li>
+          <li><a href="chapter5.html">→ 最佳实践</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="article">
+
+      <h2 id="expanded-mode">扩展模式命令集</h2>
+
+      <p>
+        除了 Core Profile 的 4 个基础命令，OpenSpec 还提供扩展模式（Expanded Mode），
+        包含更精细化的控制命令。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>命令</th>
+              <th>模式</th>
+              <th>功能</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/opsx:propose</code></td>
+              <td>Core + Expanded</td>
+              <td>创建变更提案和规划文档</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:explore</code></td>
+              <td>Core + Expanded</td>
+              <td>探索不明确的需求</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:apply</code></td>
+              <td>Core + Expanded</td>
+              <td>执行实现任务</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:archive</code></td>
+              <td>Core + Expanded</td>
+              <td>归档单个变更</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:new</code></td>
+              <td>Expanded</td>
+              <td>仅创建新的 Change 骨架（不自动生成文档）</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:continue</code></td>
+              <td>Expanded</td>
+              <td>逐步生成文档（提案→规格→设计→任务）</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:ff</code></td>
+              <td>Expanded</td>
+              <td>快速通道：一次生成所有规划文档</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:verify</code></td>
+              <td>Expanded</td>
+              <td>验证实现与规格的一致性</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:sync</code></td>
+              <td>Expanded</td>
+              <td>同步规格文档</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:bulk-archive</code></td>
+              <td>Expanded</td>
+              <td>批量归档多个已完成变更</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>启用扩展模式</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 通过交互式配置切换到扩展模式</span>
+openspec config
+
+<span class="cmnt"># 或直接编辑配置文件</span>
+<span class="cmnt"># .openspec/config.yaml</span></code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">.openspec/config.yaml</span>
+        </div>
+        <pre><code><span class="attr">version</span>: <span class="str">"1"</span>
+<span class="attr">profile</span>: <span class="str">expanded</span>      <span class="cmnt"># core | expanded</span>
+<span class="attr">ai-tool</span>: <span class="str">claude-code</span>
+<span class="attr">delivery</span>: <span class="str">commands</span>    <span class="cmnt"># commands | skills | both</span></code></pre>
+      </div>
+
+      <h2 id="verify">verify：实现质量验证</h2>
+
+      <p>
+        <code>/opsx:verify</code> 是扩展模式中最有价值的命令之一。
+        它让 Claude 对照规格文档检查已实现的代码，从三个维度进行验证：
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">✓</div>
+          <h4>完整性（Completeness）</h4>
+          <p>规格中的所有需求是否都已实现？是否有遗漏的场景未覆盖？</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚖️</div>
+          <h4>正确性（Correctness）</h4>
+          <p>实现是否与规格描述的行为一致？有没有偏差或误解？</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔗</div>
+          <h4>一致性（Coherence）</h4>
+          <p>实现与其他模块是否一致？是否有冲突或重复？</p>
+        </div>
+      </div>
+
+      <h3>使用 verify 的时机</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># apply 完成后，在 archive 前执行 verify</span>
+/opsx:apply user-auth-system
+
+<span class="cmnt"># 实现完成后验证</span>
+/opsx:verify user-auth-system
+
+<span class="cmnt"># verify 输出示例：</span>
+<span class="op">验证报告：user-auth-system</span>
+
+<span class="op">完整性检查：</span>
+✓ 注册流程 - 已实现
+✓ 登录流程 - 已实现
+✓ JWT 令牌管理 - 已实现
+⚠ 密码重置 - 已实现，但缺少"重置成功通知邮件"逻辑
+
+<span class="op">正确性检查：</span>
+✓ 账户锁定逻辑 - 符合规格（5次/15分钟）
+⚠ Token 有效期 - 规格要求 15 分钟，代码设置为 30 分钟
+
+<span class="op">一致性检查：</span>
+✓ 与用户模型规格一致
+
+<span class="op">总结：发现 2 处差异，建议修复后再归档</span></code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>最佳实践：verify → 修复 → 再 verify</h4>
+          <p>将 <code>verify</code> 纳入每次 PR 的流程：apply → verify → 修复差异 → 再次 verify 通过 → archive。</p>
+        </div>
+      </div>
+
+      <h2 id="ff-mode">快速通道：/opsx:ff</h2>
+
+      <p>
+        <code>/opsx:ff</code>（fast-forward）适合需求清晰、不需要分步骤细化的情况。
+        一条命令完成所有规划文档的生成。
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 快速通道：一次性生成所有文档</span>
+/opsx:ff 添加邮件通知功能：
+  - 注册成功通知
+  - 密码修改通知
+  - 订单状态变更通知
+  使用 SendGrid，HTML 模板
+
+<span class="cmnt"># ff 会同时生成：</span>
+<span class="cmnt"># ✓ proposal.md（提案）</span>
+<span class="cmnt"># ✓ spec.md（规格）</span>
+<span class="cmnt"># ✓ technical-design.md（技术设计）</span>
+<span class="cmnt"># ✓ tasks.md（任务清单）</span></code></pre>
+      </div>
+
+      <h3>ff vs propose：如何选择？</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>场景</th>
+              <th>推荐命令</th>
+              <th>原因</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>需求清晰，范围明确</td>
+              <td><code>/opsx:ff</code></td>
+              <td>快速生成完整文档，提升效率</td>
+            </tr>
+            <tr>
+              <td>需求较复杂，需分阶段讨论</td>
+              <td><code>/opsx:propose</code></td>
+              <td>先提案，团队 review 后再细化</td>
+            </tr>
+            <tr>
+              <td>需求不清楚，有很多疑问</td>
+              <td><code>/opsx:explore</code> → <code>/opsx:ff</code></td>
+              <td>先探索澄清，再快速生成</td>
+            </tr>
+            <tr>
+              <td>复杂系统的重大重构</td>
+              <td><code>/opsx:new</code> → <code>/opsx:continue</code></td>
+              <td>精细控制每步，确保质量</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="custom-schema">自定义 Schema</h2>
+
+      <p>
+        不同团队、不同业务场景对规格文档的需求不同。
+        OpenSpec 支持通过自定义 Schema 来定制文档模板。
+      </p>
+
+      <h3>初始化自定义 Schema</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 初始化 Schema 模板</span>
+openspec schema init
+
+<span class="cmnt"># 生成结构：</span>
+<span class="cmnt"># .openspec/schemas/</span>
+<span class="cmnt"># ├── proposal.yaml     # 提案文档 Schema</span>
+<span class="cmnt"># ├── spec.yaml         # 规格文档 Schema</span>
+<span class="cmnt"># ├── design.yaml       # 技术设计 Schema</span>
+<span class="cmnt"># └── tasks.yaml        # 任务清单 Schema</span></code></pre>
+      </div>
+
+      <h3>自定义规格 Schema 示例</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">.openspec/schemas/spec.yaml（为安全团队定制）</span>
+        </div>
+        <pre><code><span class="attr">name</span>: <span class="str">security-spec</span>
+<span class="attr">description</span>: <span class="str">安全团队专用规格模板</span>
+
+<span class="attr">sections</span>:
+  - <span class="attr">id</span>: <span class="str">purpose</span>
+    <span class="attr">title</span>: <span class="str">目的</span>
+    <span class="attr">required</span>: <span class="kw">true</span>
+
+  - <span class="attr">id</span>: <span class="str">threat-model</span>
+    <span class="attr">title</span>: <span class="str">威胁模型</span>
+    <span class="attr">required</span>: <span class="kw">true</span>
+    <span class="attr">description</span>: <span class="str">描述潜在威胁和攻击向量</span>
+
+  - <span class="attr">id</span>: <span class="str">requirements</span>
+    <span class="attr">title</span>: <span class="str">安全需求</span>
+    <span class="attr">required</span>: <span class="kw">true</span>
+    <span class="attr">subsections</span>:
+      - <span class="str">认证要求</span>
+      - <span class="str">授权要求</span>
+      - <span class="str">数据保护</span>
+      - <span class="str">审计日志</span>
+
+  - <span class="attr">id</span>: <span class="str">compliance</span>
+    <span class="attr">title</span>: <span class="str">合规要求</span>
+    <span class="attr">required</span>: <span class="kw">false</span>
+    <span class="attr">description</span>: <span class="str">GDPR / SOC2 / PCI-DSS 等</span>
+
+  - <span class="attr">id</span>: <span class="str">scenarios</span>
+    <span class="attr">title</span>: <span class="str">攻击场景测试</span>
+    <span class="attr">required</span>: <span class="kw">true</span></code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>Schema 的价值</h4>
+          <p>自定义 Schema 确保团队内所有规格文档结构一致。AI 生成文档时会遵循 Schema，人工 Review 时也有统一的检查标准。</p>
+        </div>
+      </div>
+
+      <h2 id="cli-advanced">CLI 高级用法</h2>
+
+      <p>除了 AI 集成的 slash 命令，OpenSpec CLI 提供了丰富的终端命令：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># ===== 查看状态 =====</span>
+openspec status
+<span class="cmnt"># 输出当前所有 Changes 的状态</span>
+<span class="cmnt"># ● add-oauth-login         [proposed]   创建于 2025-01-20</span>
+<span class="cmnt"># ● update-payment-api      [in-progress] 创建于 2025-01-22</span>
+<span class="cmnt"># ✓ fix-login-bug           [archived]   完成于 2025-01-18</span>
+
+<span class="cmnt"># ===== 浏览规格 =====</span>
+openspec list specs            <span class="cmnt"># 列出所有规格文档</span>
+openspec view specs/auth/authentication.md   <span class="cmnt"># 查看规格</span>
+
+<span class="cmnt"># ===== 浏览变更 =====</span>
+openspec list changes          <span class="cmnt"># 列出所有变更</span>
+openspec view changes/add-oauth-login   <span class="cmnt"># 查看变更详情</span>
+
+<span class="cmnt"># ===== 验证 =====</span>
+openspec validate              <span class="cmnt"># 验证所有文档结构</span>
+openspec validate --change add-oauth-login   <span class="cmnt"># 验证特定变更</span>
+
+<span class="cmnt"># ===== 配置管理 =====</span>
+openspec config                <span class="cmnt"># 交互式配置</span>
+openspec config --show         <span class="cmnt"># 显示当前配置</span>
+
+<span class="cmnt"># ===== Schema 管理 =====</span>
+openspec schema init           <span class="cmnt"># 初始化自定义 Schema</span>
+openspec schema list           <span class="cmnt"># 列出可用 Schema</span>
+
+<span class="cmnt"># ===== 归档操作 =====</span>
+openspec archive add-oauth-login         <span class="cmnt"># 归档单个变更（CLI 版）</span>
+openspec bulk-archive                    <span class="cmnt"># 批量归档所有已完成变更</span></code></pre>
+      </div>
+
+      <h2 id="workflow-patterns">工作流模式大全</h2>
+
+      <p>根据不同场景，选择最合适的工作流模式：</p>
+
+      <h3>模式 1：快速功能（最常用）</h3>
+
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="wf-icon">💡</div>
+          <div class="wf-label">快速生成</div>
+          <div class="wf-cmd">/opsx:ff</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">⚙️</div>
+          <div class="wf-label">实现</div>
+          <div class="wf-cmd">/opsx:apply</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">✅</div>
+          <div class="wf-label">验证</div>
+          <div class="wf-cmd">/opsx:verify</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">📦</div>
+          <div class="wf-label">归档</div>
+          <div class="wf-cmd">/opsx:archive</div>
+        </div>
+      </div>
+
+      <h3>模式 2：探索性需求</h3>
+
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="wf-icon">🔍</div>
+          <div class="wf-label">探索</div>
+          <div class="wf-cmd">/opsx:explore</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">📋</div>
+          <div class="wf-label">提案</div>
+          <div class="wf-cmd">/opsx:propose</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">⚙️</div>
+          <div class="wf-label">实现</div>
+          <div class="wf-cmd">/opsx:apply</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">📦</div>
+          <div class="wf-label">归档</div>
+          <div class="wf-cmd">/opsx:archive</div>
+        </div>
+      </div>
+
+      <h3>模式 3：复杂系统（精细控制）</h3>
+
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="wf-icon">🆕</div>
+          <div class="wf-label">创建骨架</div>
+          <div class="wf-cmd">/opsx:new</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">➡️</div>
+          <div class="wf-label">逐步生成</div>
+          <div class="wf-cmd">/opsx:continue</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">⚙️</div>
+          <div class="wf-label">实现</div>
+          <div class="wf-cmd">/opsx:apply</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">✅</div>
+          <div class="wf-label">验证</div>
+          <div class="wf-cmd">/opsx:verify</div>
+        </div>
+      </div>
+
+      <h3>模式 4：团队并行开发</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">并行开发流程</span>
+        </div>
+        <pre><code><span class="cmnt"># 团队成员各自创建 Change（互不干扰）</span>
+开发者 A: /opsx:ff 功能 A → /opsx:apply → /opsx:verify
+开发者 B: /opsx:ff 功能 B → /opsx:apply → /opsx:verify
+开发者 C: /opsx:ff Bug Fix → /opsx:apply → /opsx:verify
+
+<span class="cmnt"># 所有人完成后，统一批量归档</span>
+负责人: /opsx:bulk-archive
+
+<span class="cmnt"># bulk-archive 自动处理规格冲突，生成合并后的主规格</span></code></pre>
+      </div>
+
+      <h2 id="summary">本章小结</h2>
+
+      <div class="highlight-box">
+        <h3>你已学会</h3>
+        <ul>
+          <li>扩展模式 10 个命令的完整功能，以及何时使用每个命令</li>
+          <li>用 <code>/opsx:verify</code> 从完整性、正确性、一致性三维验证实现质量</li>
+          <li>用 <code>/opsx:ff</code> 快速通道一次性生成所有规划文档</li>
+          <li>自定义 Schema：为不同团队/业务定制文档结构</li>
+          <li>CLI 高级命令：status、validate、config 等日常运维命令</li>
+          <li>4 种工作流模式：快速功能、探索性、精细控制、团队并行</li>
+        </ul>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter3.html" class="chapter-nav-btn prev">
+          <span class="nav-hint">← 上一章</span>
+          <span class="nav-title">实战进阶</span>
+        </a>
+        <a href="chapter5.html" class="chapter-nav-btn next">
+          <span class="nav-hint">下一章 →</span>
+          <span class="nav-title">最佳实践</span>
+        </a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Claude Code × OpenSpec 教程</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Fission-AI/OpenSpec" target="_blank">OpenSpec GitHub</a>
+          <a href="index.html">返回首页</a>
+        </div>
+      </div>
+      <p class="footer-copy">基于 OpenSpec 开源项目整理 · 仅供学习参考</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

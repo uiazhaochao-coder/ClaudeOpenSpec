@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第一章：入门基础 - Claude Code × OpenSpec</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Claude Code <span class="logo-highlight">×</span> OpenSpec</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="chapter1.html" class="active">入门基础</a></li>
+        <li><a href="chapter2.html">核心概念</a></li>
+        <li><a href="chapter3.html">实战进阶</a></li>
+        <li><a href="chapter4.html">高级技巧</a></li>
+        <li><a href="chapter5.html">最佳实践</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle">☰</button>
+    </div>
+  </nav>
+  <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+  <!-- Page Hero -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>第一章</span>
+      </div>
+      <div class="chapter-label">Chapter 01 · 入门</div>
+      <h1>入门基础</h1>
+      <p>了解规格驱动开发的核心理念，完成 OpenSpec 环境搭建，并创建你的第一个项目。</p>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <div class="content-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <h4>本章目录</h4>
+        <ul>
+          <li><a href="#what-is-openspec" class="active">什么是 OpenSpec</a></li>
+          <li><a href="#why-spec-driven">为什么要规格驱动</a></li>
+          <li><a href="#install">安装与环境准备</a></li>
+          <li><a href="#claude-code-setup">配置 Claude Code</a></li>
+          <li><a href="#init-project">初始化项目</a></li>
+          <li><a href="#first-spec">第一个规格</a></li>
+          <li><a href="#summary">本章小结</a></li>
+        </ul>
+        <div class="sidebar-sep"></div>
+        <h4>章节导航</h4>
+        <ul>
+          <li><a href="chapter2.html">→ 核心概念</a></li>
+          <li><a href="chapter3.html">→ 实战进阶</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Article -->
+    <article class="article">
+
+      <h2 id="what-is-openspec">什么是 OpenSpec</h2>
+
+      <p>
+        <strong>OpenSpec</strong> 是一个轻量级的规格驱动开发框架，专为 AI 辅助开发场景而生。
+        它由 Fission AI 开发，核心理念是：<strong>在动手实现之前，先定义清楚要构建什么</strong>。
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📋</div>
+          <h4>规格即权威</h4>
+          <p>所有需求以结构化文档保存，成为 AI 和人类共同理解的权威参考，而非散落在聊天记录中。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h4>AI 原生设计</h4>
+          <p>支持 Claude Code、Cursor、GitHub Copilot 等 20+ AI 编程助手，原生 Slash 命令集成。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h4>增量迭代</h4>
+          <p>通过 Delta Specs 记录变更，每次修改都有明确的增/改/删标注，适合持续迭代的项目。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏗️</div>
+          <h4>棕地友好</h4>
+          <p>专为已有代码库设计，不需要从零重来，可在现有项目上逐步引入规格驱动开发。</p>
+        </div>
+      </div>
+
+      <h2 id="why-spec-driven">为什么要规格驱动开发</h2>
+
+      <p>在没有 OpenSpec 的情况下，我们通常这样使用 AI 助手：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">典型的 AI 对话场景（问题重重）</span>
+        </div>
+        <pre><code><span class="cmnt"># 第1次对话</span>
+你：帮我实现用户登录功能
+AI：好的，这是基于 JWT 的登录实现...
+
+<span class="cmnt"># 第2次对话（一周后）</span>
+你：帮我给登录加上 OAuth 支持
+AI：我需要了解你现有的登录实现...
+<span class="cmnt"># AI 已经不记得上次的实现细节！</span>
+
+<span class="cmnt"># 第3次对话（团队新成员）</span>
+新同事：帮我理解当前的认证系统
+AI：我不知道你们用的是什么方案...
+<span class="cmnt"># 没有统一的规格文档，每次都要重新解释</span></code></pre>
+      </div>
+
+      <p>使用 OpenSpec 后，工作流变成这样：</p>
+
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="wf-icon">💡</div>
+          <div class="wf-label">提出需求</div>
+          <div class="wf-cmd">/opsx:propose</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">📄</div>
+          <div class="wf-label">生成规格</div>
+          <div class="wf-cmd">spec.md</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">⚙️</div>
+          <div class="wf-label">执行实现</div>
+          <div class="wf-cmd">/opsx:apply</div>
+        </div>
+        <div class="wf-arrow">→</div>
+        <div class="wf-step">
+          <div class="wf-icon">✅</div>
+          <div class="wf-label">验证归档</div>
+          <div class="wf-cmd">/opsx:archive</div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>核心价值</h4>
+          <p>OpenSpec 将需求从"临时聊天"提升为"持久规格"，让 AI 始终有清晰的上下文可以参考，显著提升实现质量和一致性。</p>
+        </div>
+      </div>
+
+      <h2 id="install">安装与环境准备</h2>
+
+      <h3>前置条件</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>依赖</th>
+              <th>最低版本</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Node.js</td>
+              <td>v20.19.0+</td>
+              <td>OpenSpec CLI 的运行环境</td>
+            </tr>
+            <tr>
+              <td>npm / pnpm / yarn / bun</td>
+              <td>任意最新版</td>
+              <td>包管理器，选其一即可</td>
+            </tr>
+            <tr>
+              <td>Claude Code</td>
+              <td>最新版</td>
+              <td>主要 AI 助手</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>检查 Node.js 版本</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 检查版本</span>
+node --version
+<span class="cmnt"># 应输出 v20.19.0 或更高版本</span>
+
+<span class="cmnt"># 如果版本过低，推荐使用 nvm 升级</span>
+nvm install 20
+nvm use 20</code></pre>
+      </div>
+
+      <h3>安装 OpenSpec CLI</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 使用 npm 全局安装</span>
+npm install -g @fission-ai/openspec@latest
+
+<span class="cmnt"># 或使用 pnpm</span>
+pnpm add -g @fission-ai/openspec@latest
+
+<span class="cmnt"># 或使用 yarn</span>
+yarn global add @fission-ai/openspec@latest
+
+<span class="cmnt"># 验证安装</span>
+openspec --version</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-icon">✅</div>
+        <div class="callout-content">
+          <h4>安装成功标志</h4>
+          <p>运行 <code>openspec --version</code> 后显示版本号（如 <code>1.2.x</code>），即表示安装成功。</p>
+        </div>
+      </div>
+
+      <h2 id="claude-code-setup">配置 Claude Code</h2>
+
+      <p>OpenSpec 与 Claude Code 的集成是通过 slash 命令（斜杠命令）实现的。安装 OpenSpec 并初始化项目后，Claude Code 会自动识别并加载相应命令。</p>
+
+      <h3>安装 Claude Code</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 安装 Claude Code（如果尚未安装）</span>
+npm install -g @anthropic-ai/claude-code
+
+<span class="cmnt"># 验证安装</span>
+claude --version
+
+<span class="cmnt"># 启动 Claude Code</span>
+claude</code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">ℹ️</div>
+        <div class="callout-content">
+          <h4>Claude Code 简介</h4>
+          <p>Claude Code 是 Anthropic 官方提供的 CLI 工具，可在终端中直接与 Claude 对话，并能读取、编辑项目代码。它是使用 OpenSpec 的最佳 AI 伴侣。</p>
+        </div>
+      </div>
+
+      <h2 id="init-project">初始化项目</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>进入你的项目目录</h4>
+            <p>OpenSpec 在项目级别工作，先 <code>cd</code> 到你的项目根目录。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>运行初始化命令</h4>
+            <p>执行 <code>openspec init</code>，OpenSpec 会自动检测你的 AI 工具并完成配置。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>查看生成的目录结构</h4>
+            <p>初始化后会生成 <code>.openspec/</code> 目录，包含配置文件和模板。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 进入项目目录</span>
+cd my-awesome-project
+
+<span class="cmnt"># 初始化 OpenSpec</span>
+openspec init
+
+<span class="cmnt"># 交互式配置过程示例输出：</span>
+<span class="op">?</span> 检测到以下 AI 工具，选择你使用的：
+  ✓ Claude Code (已检测)
+  ○ Cursor
+  ○ GitHub Copilot
+
+<span class="op">?</span> 选择工作流模式：
+  ● Core（推荐）- 4个核心命令
+  ○ Expanded - 完整命令集
+
+<span class="op">✓</span> 初始化完成！</code></pre>
+      </div>
+
+      <h3>初始化后的目录结构</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">项目结构</span>
+        </div>
+        <pre><code>my-awesome-project/
+├── .openspec/              <span class="cmnt"># OpenSpec 配置目录</span>
+│   ├── config.yaml         <span class="cmnt"># 主配置文件</span>
+│   └── schemas/            <span class="cmnt"># 自定义 Schema（可选）</span>
+├── specs/                  <span class="cmnt"># 系统规格文档（权威参考）</span>
+│   └── README.md
+├── changes/                <span class="cmnt"># 变更文档（每次修改独立文件夹）</span>
+│   └── README.md
+├── .claude/                <span class="cmnt"># Claude Code 集成（自动生成）</span>
+│   └── commands/           <span class="cmnt"># OpenSpec slash 命令</span>
+│       ├── opsx_propose.md
+│       ├── opsx_explore.md
+│       ├── opsx_apply.md
+│       └── opsx_archive.md
+└── src/                    <span class="cmnt"># 你的项目代码</span></code></pre>
+      </div>
+
+      <h2 id="first-spec">第一个规格：Hello OpenSpec</h2>
+
+      <p>现在让我们创建第一个 OpenSpec 变更，体验完整流程。假设我们要给项目添加一个用户问候功能。</p>
+
+      <h3>Step 1：在 Claude Code 中提出变更</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 启动 Claude Code</span>
+claude
+
+<span class="cmnt"># 在 Claude Code 中运行 propose 命令</span>
+/opsx:propose 添加用户问候功能，根据用户名和时间段显示不同的问候语</code></pre>
+      </div>
+
+      <h3>Step 2：OpenSpec 生成的规格文档示例</h3>
+
+      <p>运行后，Claude 会在 <code>changes/</code> 目录下创建类似这样的文档：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/add-user-greeting/spec.md（自动生成）</span>
+        </div>
+        <pre><code><span class="cmnt">---
+id: add-user-greeting
+status: proposed
+created: 2025-01-15
+---</span>
+
+<span class="kw"># 规格：用户问候功能</span>
+
+<span class="kw">## 目的</span>
+
+为应用提供个性化问候功能，根据用户名和当前时间段
+展示相应问候语，提升用户体验。
+
+<span class="kw">## 需求</span>
+
+<span class="kw">### 问候语生成</span>
+- **MUST** 根据当前时间段显示不同问候语：
+  - 06:00–11:59 → "早上好"
+  - 12:00–17:59 → "下午好"
+  - 18:00–21:59 → "晚上好"
+  - 22:00–05:59 → "夜深了"
+- **MUST** 将用户名包含在问候语中
+- **SHOULD** 支持中英文双语
+
+<span class="kw">## 场景</span>
+
+<span class="kw">### 场景 1：早晨问候</span>
+**Given** 当前时间为 09:30
+**And** 用户名为 "Alice"
+**When** 调用问候功能
+**Then** 返回 "早上好，Alice！"
+
+<span class="kw">### 场景 2：深夜问候</span>
+**Given** 当前时间为 23:15
+**And** 用户名为 "Bob"
+**When** 调用问候功能
+**Then** 返回 "夜深了，Bob！注意休息"</code></pre>
+      </div>
+
+      <h3>Step 3：执行实现</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 根据规格文档实现代码</span>
+/opsx:apply add-user-greeting</code></pre>
+      </div>
+
+      <p>Claude 会读取规格文档，按照需求和场景实现代码，确保每个场景都有对应的测试。</p>
+
+      <h3>Step 4：归档变更</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 将变更合并到主规格，完成本次变更生命周期</span>
+/opsx:archive add-user-greeting</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-icon">🎉</div>
+        <div class="callout-content">
+          <h4>恭喜！</h4>
+          <p>你已经完成了第一个 OpenSpec 变更！从 propose → apply → archive，这就是 OpenSpec 最基本的工作流。</p>
+        </div>
+      </div>
+
+      <h2 id="summary">本章小结</h2>
+
+      <div class="highlight-box">
+        <h3>你已学会</h3>
+        <ul>
+          <li>OpenSpec 的核心理念：规格驱动、AI 友好、增量迭代</li>
+          <li>安装 OpenSpec CLI（需要 Node.js 20+）</li>
+          <li>在项目中运行 <code>openspec init</code> 完成初始化</li>
+          <li>使用 <code>/opsx:propose</code> → <code>/opsx:apply</code> → <code>/opsx:archive</code> 基础工作流</li>
+          <li>理解 <code>specs/</code> 和 <code>changes/</code> 目录的作用</li>
+        </ul>
+      </div>
+
+      <!-- Chapter Navigation -->
+      <div class="chapter-nav">
+        <a href="index.html" class="chapter-nav-btn prev">
+          <span class="nav-hint">← 上一页</span>
+          <span class="nav-title">课程首页</span>
+        </a>
+        <a href="chapter2.html" class="chapter-nav-btn next">
+          <span class="nav-hint">下一章 →</span>
+          <span class="nav-title">核心概念：Specs、Changes、Delta</span>
+        </a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Claude Code × OpenSpec 教程</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Fission-AI/OpenSpec" target="_blank">OpenSpec GitHub</a>
+          <a href="index.html">返回首页</a>
+        </div>
+      </div>
+      <p class="footer-copy">基于 OpenSpec 开源项目整理 · 仅供学习参考</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

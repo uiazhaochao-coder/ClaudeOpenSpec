@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第三章：实战进阶 - Claude Code × OpenSpec</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Claude Code <span class="logo-highlight">×</span> OpenSpec</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="chapter1.html">入门基础</a></li>
+        <li><a href="chapter2.html">核心概念</a></li>
+        <li><a href="chapter3.html" class="active">实战进阶</a></li>
+        <li><a href="chapter4.html">高级技巧</a></li>
+        <li><a href="chapter5.html">最佳实践</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle">☰</button>
+    </div>
+  </nav>
+  <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>第三章</span>
+      </div>
+      <div class="chapter-label">Chapter 03 · 进阶</div>
+      <h1>实战进阶</h1>
+      <p>通过真实项目案例，掌握 OpenSpec 完整工作流、API 设计规格驱动和并行开发。</p>
+    </div>
+  </section>
+
+  <div class="content-layout">
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <h4>本章目录</h4>
+        <ul>
+          <li><a href="#case-auth" class="active">案例一：用户认证系统</a></li>
+          <li><a href="#case-api">案例二：REST API 设计</a></li>
+          <li><a href="#parallel-dev">并行开发实践</a></li>
+          <li><a href="#brownfield">存量代码改造</a></li>
+          <li><a href="#tasks-deep">Tasks 深度解析</a></li>
+          <li><a href="#summary">本章小结</a></li>
+        </ul>
+        <div class="sidebar-sep"></div>
+        <h4>章节导航</h4>
+        <ul>
+          <li><a href="chapter2.html">← 核心概念</a></li>
+          <li><a href="chapter4.html">→ 高级技巧</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="article">
+
+      <h2 id="case-auth">案例一：完整用户认证系统</h2>
+
+      <p>我们用一个完整的用户认证系统来展示 OpenSpec 的全程工作流。这是大多数 Web 应用的核心模块。</p>
+
+      <h3>项目背景</h3>
+
+      <p>假设我们在构建一个 SaaS 应用，需要实现：用户注册、登录、密码重置、JWT 管理。</p>
+
+      <h3>第一步：提出变更</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code>/opsx:propose 实现完整的用户认证系统，包括：
+- 邮箱/密码注册和登录
+- JWT 访问令牌（15分钟）和刷新令牌（30天）
+- 密码重置（邮件验证码）
+- 账户锁定（5次失败后锁定15分钟）</code></pre>
+      </div>
+
+      <h3>第二步：生成的完整规格</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/user-auth-system/spec.md（Claude 生成）</span>
+        </div>
+        <pre><code><span class="cmnt">---
+id: user-auth-system
+status: proposed
+created: 2025-01-20
+domain: auth
+---</span>
+
+<span class="kw"># 规格：用户认证系统</span>
+
+<span class="kw">## 目的</span>
+
+建立安全可靠的用户身份验证机制，支持 SaaS 多租户场景。
+
+<span class="kw">## 需求</span>
+
+<span class="kw">### 注册</span>
+- **MUST** 验证邮箱格式合法性
+- **MUST** 邮箱唯一性检查（大小写不敏感）
+- **MUST** 密码最少 8 位，包含大小写字母和数字
+- **MUST** 密码使用 bcrypt 存储（cost=12）
+- **SHOULD** 注册后发送欢迎邮件
+
+<span class="kw">### 登录</span>
+- **MUST** 验证邮箱和密码
+- **MUST** 连续 5 次失败后锁定账户 15 分钟
+- **MUST NOT** 响应中区分"邮箱不存在"和"密码错误"
+- **MUST** 登录成功返回 access_token 和 refresh_token
+- **SHOULD** 记录登录 IP 和时间
+
+<span class="kw">### JWT 令牌</span>
+- **MUST** Access Token 有效期 15 分钟
+- **MUST** Refresh Token 有效期 30 天
+- **MUST** 令牌包含 user_id 和 tenant_id
+- **MUST** 刷新时旧 Refresh Token 立即失效（轮换机制）
+
+<span class="kw">### 密码重置</span>
+- **MUST** 通过邮箱验证码重置（6位数字，10分钟有效）
+- **MUST** 重置成功后所有 Refresh Token 失效
+- **SHOULD** 发送密码修改成功通知邮件
+
+<span class="kw">## 场景</span>
+
+<span class="kw">### 场景 1：正常注册流程</span>
+**Given** 邮箱 "new@example.com" 未注册
+**When** 提交注册表单，密码 "Password123!"
+**Then** 返回 HTTP 201
+**And** 用户记录创建
+**And** 发送欢迎邮件
+
+<span class="kw">### 场景 2：账户锁定</span>
+**Given** 用户存在，未被锁定
+**When** 连续输入 5 次错误密码
+**Then** 第 5 次返回 HTTP 429
+**And** 账户锁定 15 分钟
+**And** 第 6 次尝试（锁定中）返回剩余锁定时间
+
+<span class="kw">### 场景 3：Token 刷新</span>
+**Given** 用户持有有效的 refresh_token
+**When** 调用 POST /auth/refresh
+**Then** 返回新的 access_token 和 refresh_token
+**And** 旧的 refresh_token 立即失效</code></pre>
+      </div>
+
+      <h3>第三步：技术设计文档</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/user-auth-system/technical-design.md</span>
+        </div>
+        <pre><code><span class="kw"># 技术设计：用户认证系统</span>
+
+<span class="kw">## 技术栈</span>
+
+- **框架**: Node.js + Express
+- **数据库**: PostgreSQL（用户表）+ Redis（令牌黑名单/锁定状态）
+- **加密**: bcrypt（密码）、jsonwebtoken（JWT）
+
+<span class="kw">## API 接口设计</span>
+
+<span class="fn">POST</span> /auth/register     <span class="cmnt"># 注册</span>
+<span class="fn">POST</span> /auth/login        <span class="cmnt"># 登录</span>
+<span class="fn">POST</span> /auth/refresh      <span class="cmnt"># 刷新令牌</span>
+<span class="fn">POST</span> /auth/logout       <span class="cmnt"># 登出</span>
+<span class="fn">POST</span> /auth/forgot-password   <span class="cmnt"># 申请重置</span>
+<span class="fn">POST</span> /auth/reset-password    <span class="cmnt"># 执行重置</span>
+
+<span class="kw">## 数据模型</span>
+
+<span class="kw">```sql</span>
+CREATE TABLE users (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email       VARCHAR(255) UNIQUE NOT NULL,
+  password    VARCHAR(255) NOT NULL,  <span class="cmnt">-- bcrypt hash</span>
+  created_at  TIMESTAMP DEFAULT NOW(),
+  locked_until TIMESTAMP
+);
+<span class="kw">```</span>
+
+<span class="kw">## 安全考量</span>
+
+- 账户锁定状态存 Redis，避免 DB 写压力
+- Refresh Token 采用轮换策略，防止令牌复用攻击
+- 密码重置码存 Redis，10 分钟 TTL</code></pre>
+      </div>
+
+      <h3>第四步：任务清单</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/user-auth-system/tasks.md</span>
+        </div>
+        <pre><code><span class="kw"># 实现任务：用户认证系统</span>
+
+<span class="kw">## 数据库层</span>
+- [ ] 创建 users 表迁移文件
+- [ ] 创建 refresh_tokens 表迁移文件
+- [ ] 配置 Redis 连接
+
+<span class="kw">## 业务逻辑层</span>
+- [ ] 实现 UserService.register()
+- [ ] 实现 UserService.login()（含锁定逻辑）
+- [ ] 实现 TokenService.generate()
+- [ ] 实现 TokenService.refresh()（含轮换）
+- [ ] 实现 PasswordResetService
+
+<span class="kw">## API 层</span>
+- [ ] POST /auth/register 路由
+- [ ] POST /auth/login 路由
+- [ ] POST /auth/refresh 路由
+- [ ] POST /auth/logout 路由
+- [ ] POST /auth/forgot-password 路由
+- [ ] POST /auth/reset-password 路由
+
+<span class="kw">## 测试</span>
+- [ ] 注册场景单元测试
+- [ ] 登录/锁定集成测试
+- [ ] Token 刷新测试
+- [ ] 密码重置 E2E 测试</code></pre>
+      </div>
+
+      <h3>第五步：执行实现</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># Claude 读取规格和任务，开始实现</span>
+/opsx:apply user-auth-system
+
+<span class="cmnt"># Claude 会逐项勾选任务，实现完成后：</span>
+<span class="cmnt"># ✓ 创建 users 表迁移文件</span>
+<span class="cmnt"># ✓ 实现 UserService.register()</span>
+<span class="cmnt"># ✓ 实现 UserService.login()（含锁定逻辑）</span>
+<span class="cmnt"># ...</span></code></pre>
+      </div>
+
+      <h2 id="case-api">案例二：REST API 规格驱动设计</h2>
+
+      <p>OpenSpec 非常适合 API 优先开发（API-First Development）。先定规格，再实现，避免接口反复变更。</p>
+
+      <h3>场景：电商订单 API</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code>/opsx:propose 设计电商订单管理 REST API，需要支持：
+- 创建订单
+- 查询订单详情
+- 订单状态流转（待支付→已支付→已发货→已完成）
+- 订单取消（仅待支付状态可取消）</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/order-api/spec.md（部分）</span>
+        </div>
+        <pre><code><span class="kw">## 需求</span>
+
+<span class="kw">### API 约定</span>
+- **MUST** 遵循 RESTful 设计原则
+- **MUST** 所有响应使用 JSON 格式
+- **MUST** 使用 HTTP 状态码语义化表达结果
+- **MUST** 版本号前缀：/api/v1/
+
+<span class="kw">### 订单状态机</span>
+- **MUST** 状态流转仅允许：
+  - pending_payment → paid（支付成功）
+  - paid → shipped（商家发货）
+  - shipped → completed（确认收货）
+  - pending_payment → cancelled（主动取消）
+- **MUST NOT** 允许跨状态跳转
+
+<span class="kw">### 创建订单 POST /api/v1/orders</span>
+- **MUST** 请求体包含：items[](product_id, quantity, price)
+- **MUST** 验证每个商品的库存充足
+- **MUST** 计算订单总价并存储（防止价格篡改）
+- **SHOULD** 在 15 分钟内未支付自动取消
+
+<span class="kw">## 场景</span>
+
+<span class="kw">### 场景 1：成功创建订单</span>
+**Given** 用户已登录
+**And** 商品 SKU-001 库存 ≥ 2
+**When** POST /api/v1/orders，body: {items: [{product_id: "SKU-001", qty: 2}]}
+**Then** 返回 HTTP 201
+**And** 订单状态为 pending_payment
+**And** 生成唯一订单号
+
+<span class="kw">### 场景 2：非法状态流转</span>
+**Given** 订单状态为 shipped
+**When** 尝试取消该订单
+**Then** 返回 HTTP 422
+**And** 错误信息说明当前状态不允许取消</code></pre>
+      </div>
+
+      <h2 id="parallel-dev">并行开发实践</h2>
+
+      <p>OpenSpec 的 Changes 隔离设计天然支持并行开发，多名开发者可以同时工作在不同 Change 上，互不干扰。</p>
+
+      <div class="callout info">
+        <div class="callout-icon">🔀</div>
+        <div class="callout-content">
+          <h4>并行开发场景</h4>
+          <p>开发者 A 在处理 <code>add-oauth-login</code>，开发者 B 同时在处理 <code>add-payment-gateway</code>。两个 Change 完全独立，最后用 <code>/opsx:bulk-archive</code> 统一合并。</p>
+        </div>
+      </div>
+
+      <h3>并行开发工作流</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">并行开发示例</span>
+        </div>
+        <pre><code><span class="cmnt"># === 开发者 A 的会话 ===</span>
+/opsx:propose 添加 GitHub OAuth 登录
+
+<span class="cmnt"># 创建 changes/add-oauth-login/ 目录</span>
+<span class="cmnt"># 独立工作，不影响其他开发者</span>
+
+/opsx:apply add-oauth-login
+
+
+<span class="cmnt"># === 开发者 B 的会话（同时进行）===</span>
+/opsx:propose 集成 Stripe 支付网关
+
+<span class="cmnt"># 创建 changes/add-stripe-payment/ 目录</span>
+<span class="cmnt"># 独立工作，完全隔离</span>
+
+/opsx:apply add-stripe-payment
+
+
+<span class="cmnt"># === 都完成后，统一归档 ===</span>
+/opsx:bulk-archive
+
+<span class="cmnt"># Claude 会：</span>
+<span class="cmnt"># 1. 检测规格冲突</span>
+<span class="cmnt"># 2. 解决冲突（如有）</span>
+<span class="cmnt"># 3. 合并所有 Delta 到主规格</span></code></pre>
+      </div>
+
+      <h3>冲突解决示例</h3>
+
+      <p>如果两个 Change 都修改了同一个规格文档（如 <code>specs/auth/authentication.md</code>），<code>bulk-archive</code> 会智能提示：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">冲突检测输出</span>
+        </div>
+        <pre><code><span class="cmnt"># bulk-archive 输出</span>
+检测到规格冲突：
+
+冲突文件: specs/auth/authentication.md
+
+变更 add-oauth-login: 修改了"登录方式"章节
+  - 添加 GitHub OAuth 支持
+
+变更 update-auth-flow: 修改了"登录方式"章节
+  - 修改了登录失败处理逻辑
+
+<span class="op">?</span> 如何处理冲突？
+  ● 自动合并（推荐）- AI 尝试智能合并
+  ○ 手动解决 - 显示冲突详情后手动处理
+
+<span class="op">✓</span> 合并完成，规格已更新</code></pre>
+      </div>
+
+      <h2 id="brownfield">存量代码改造实践</h2>
+
+      <p>对于已有项目，OpenSpec 提供了渐进式引入方案，不需要一次性重构所有内容。</p>
+
+      <h3>策略：从最活跃的模块开始</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>为现有模块补充规格文档</h4>
+            <p>选择最常修改的模块（如认证、核心业务逻辑），先为现有行为创建 spec 文档，作为基线。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>新功能全部走 Change 流程</h4>
+            <p>从现在开始，所有新功能和修改都通过 <code>/opsx:propose</code> 创建 Change，逐步积累规格。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>用 explore 摸清现有逻辑</h4>
+            <p>对不清楚的现有代码，使用 <code>/opsx:explore</code> 让 Claude 分析代码并生成规格文档。</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>用 explore 逆向生成规格</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 让 Claude 分析现有代码，逆向生成规格文档</span>
+/opsx:explore 分析 src/auth/ 目录下的现有认证代码，
+为其生成对应的规格文档
+
+<span class="cmnt"># Claude 会：</span>
+<span class="cmnt"># 1. 读取 src/auth/ 下的所有代码</span>
+<span class="cmnt"># 2. 理解现有行为</span>
+<span class="cmnt"># 3. 生成 specs/auth/authentication.md</span>
+<span class="cmnt"># 4. 标注不确定的地方，供人工确认</span></code></pre>
+      </div>
+
+      <h2 id="tasks-deep">Tasks 深度解析</h2>
+
+      <p>任务清单（tasks.md）是 OpenSpec 中最接近执行层的文档，好的任务清单能让 AI 实现更精准。</p>
+
+      <h3>高质量 Tasks 的特征</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">高质量 tasks.md 示例</span>
+        </div>
+        <pre><code><span class="kw"># 实现任务：购物车功能</span>
+
+<span class="kw">## 数据层（优先完成）</span>
+- [ ] 创建 `carts` 表：id, user_id, created_at, updated_at
+- [ ] 创建 `cart_items` 表：id, cart_id, product_id, quantity, price_snapshot
+- [ ] 添加索引：carts.user_id, cart_items.cart_id
+
+<span class="kw">## 服务层</span>
+- [ ] `CartService.getOrCreate(userId)` - 获取或创建购物车
+- [ ] `CartService.addItem(cartId, productId, qty)` - 添加商品
+  - 若商品已存在则累加数量
+  - 验证库存充足
+  - 快照当前价格（price_snapshot）
+- [ ] `CartService.removeItem(cartId, itemId)` - 移除商品
+- [ ] `CartService.updateQty(cartId, itemId, qty)` - 更新数量
+
+<span class="kw">## API 层</span>
+- [ ] GET /api/v1/cart - 获取购物车（含商品列表和总价）
+- [ ] POST /api/v1/cart/items - 添加商品
+- [ ] PATCH /api/v1/cart/items/:id - 更新数量
+- [ ] DELETE /api/v1/cart/items/:id - 删除商品
+
+<span class="kw">## 测试</span>
+- [ ] 添加商品（新增 + 累加）单元测试
+- [ ] 库存不足时的错误处理测试
+- [ ] 价格快照验证测试</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>任务粒度建议</h4>
+          <p>每个任务项应该在 30 分钟内可完成。太大的任务应该拆分，太细的任务（如"加注释"）可以省略。</p>
+        </div>
+      </div>
+
+      <h2 id="summary">本章小结</h2>
+
+      <div class="highlight-box">
+        <h3>你已学会</h3>
+        <ul>
+          <li>用完整的用户认证案例理解 propose → apply → archive 全流程</li>
+          <li>API 规格驱动设计：先定接口契约，再实现代码</li>
+          <li>并行开发：多个 Change 互不干扰，bulk-archive 统一合并</li>
+          <li>存量代码改造：用 explore 逆向生成规格，渐进式引入</li>
+          <li>高质量 tasks.md 的写法：分层、可执行、有明确验收标准</li>
+        </ul>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter2.html" class="chapter-nav-btn prev">
+          <span class="nav-hint">← 上一章</span>
+          <span class="nav-title">核心概念</span>
+        </a>
+        <a href="chapter4.html" class="chapter-nav-btn next">
+          <span class="nav-hint">下一章 →</span>
+          <span class="nav-title">高级技巧</span>
+        </a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Claude Code × OpenSpec 教程</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Fission-AI/OpenSpec" target="_blank">OpenSpec GitHub</a>
+          <a href="index.html">返回首页</a>
+        </div>
+      </div>
+      <p class="footer-copy">基于 OpenSpec 开源项目整理 · 仅供学习参考</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
