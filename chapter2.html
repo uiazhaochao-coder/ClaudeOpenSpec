@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二章：核心概念 - Claude Code × OpenSpec</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Claude Code <span class="logo-highlight">×</span> OpenSpec</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="chapter1.html">入门基础</a></li>
+        <li><a href="chapter2.html" class="active">核心概念</a></li>
+        <li><a href="chapter3.html">实战进阶</a></li>
+        <li><a href="chapter4.html">高级技巧</a></li>
+        <li><a href="chapter5.html">最佳实践</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle">☰</button>
+    </div>
+  </nav>
+  <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>第二章</span>
+      </div>
+      <div class="chapter-label">Chapter 02 · 进阶</div>
+      <h1>核心概念</h1>
+      <p>深入理解 Specs、Changes、Delta Specs 三大核心支柱，以及完整的命令体系。</p>
+    </div>
+  </section>
+
+  <div class="content-layout">
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <h4>本章目录</h4>
+        <ul>
+          <li><a href="#three-pillars" class="active">三大核心支柱</a></li>
+          <li><a href="#specs">Specs 规格文档</a></li>
+          <li><a href="#changes">Changes 变更管理</a></li>
+          <li><a href="#delta-specs">Delta Specs 增量规格</a></li>
+          <li><a href="#commands">核心命令详解</a></li>
+          <li><a href="#spec-format">规格文档格式</a></li>
+          <li><a href="#rfc2119">RFC 2119 关键词</a></li>
+          <li><a href="#summary">本章小结</a></li>
+        </ul>
+        <div class="sidebar-sep"></div>
+        <h4>章节导航</h4>
+        <ul>
+          <li><a href="chapter1.html">← 入门基础</a></li>
+          <li><a href="chapter3.html">→ 实战进阶</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="article">
+
+      <h2 id="three-pillars">三大核心支柱</h2>
+
+      <p>OpenSpec 的整个框架建立在三个核心概念之上：</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h4>Specs（规格）</h4>
+          <p>描述系统当前行为的权威文档，按功能领域（认证、支付、UI）组织。是团队和 AI 的共同参考手册。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔀</div>
+          <h4>Changes（变更）</h4>
+          <p>每次修改的完整记录，独立文件夹隔离，包含提案、规格、技术设计和任务清单，支持并行开发。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">△</div>
+          <h4>Delta Specs（增量规格）</h4>
+          <p>明确标注新增、修改、删除的内容，只记录变化而非完整重写，大幅降低 Review 认知负担。</p>
+        </div>
+      </div>
+
+      <h2 id="specs">Specs：规格文档</h2>
+
+      <p>
+        <code>specs/</code> 目录是项目的"规格图书馆"，记录系统当前的行为和约定。
+        与代码注释或 Wiki 不同，规格文档有严格的结构要求，确保 AI 可以精准解读。
+      </p>
+
+      <h3>规格文档组织方式</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">目录结构示例</span>
+        </div>
+        <pre><code>specs/
+├── auth/                     <span class="cmnt"># 认证领域</span>
+│   ├── authentication.md     <span class="cmnt"># 用户登录、OAuth</span>
+│   └── authorization.md      <span class="cmnt"># 权限控制</span>
+├── payments/                 <span class="cmnt"># 支付领域</span>
+│   ├── checkout.md           <span class="cmnt"># 结算流程</span>
+│   └── refunds.md            <span class="cmnt"># 退款处理</span>
+├── ui/                       <span class="cmnt"># 界面领域</span>
+│   ├── components.md
+│   └── theming.md
+└── api/                      <span class="cmnt"># API 接口</span>
+    └── rest-conventions.md</code></pre>
+      </div>
+
+      <h3>规格文档的完整结构</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">specs/auth/authentication.md</span>
+        </div>
+        <pre><code><span class="cmnt">---
+domain: auth
+version: 1.3
+last-updated: 2025-01-15
+---</span>
+
+<span class="kw"># 规格：用户认证</span>
+
+<span class="kw">## 目的</span>
+
+描述系统中用户身份验证的完整行为，包括本地登录、
+OAuth 第三方登录和 Token 管理机制。
+
+<span class="kw">## 范围</span>
+
+覆盖以下功能：
+- 用户名/密码登录
+- JWT Token 生命周期
+- OAuth 2.0（GitHub、Google）
+
+<span class="kw">## 需求</span>
+
+<span class="kw">### 用户名/密码登录</span>
+- **MUST** 验证用户名和密码的有效性
+- **MUST** 密码使用 bcrypt 加密存储（cost factor ≥ 12）
+- **MUST** 登录失败后增加指数退避延迟
+- **MUST NOT** 在响应中暴露具体的失败原因（安全原因）
+- **SHOULD** 在连续 5 次失败后锁定账户 15 分钟
+
+<span class="kw">### JWT Token</span>
+- **MUST** Access Token 有效期为 15 分钟
+- **MUST** Refresh Token 有效期为 30 天
+- **MUST** Token 刷新时使旧 Token 失效
+- **SHOULD** 支持多设备登录
+
+<span class="kw">## 场景</span>
+
+<span class="kw">### 场景 1：正常登录</span>
+**Given** 用户名 "alice@example.com" 已注册
+**And** 密码为 "SecurePass123!"
+**When** 提交登录请求
+**Then** 返回 HTTP 200
+**And** 响应包含有效的 access_token 和 refresh_token
+
+<span class="kw">### 场景 2：密码错误</span>
+**Given** 用户名 "alice@example.com" 已注册
+**When** 提交错误密码 "WrongPassword"
+**Then** 返回 HTTP 401
+**And** 响应消息为通用错误（不透露具体原因）</code></pre>
+      </div>
+
+      <h2 id="changes">Changes：变更管理</h2>
+
+      <p>
+        每次对系统的修改（无论大小）都应创建一个对应的 Change。
+        Change 是一个独立的文件夹，包含该次修改的所有上下文信息。
+      </p>
+
+      <h3>Change 目录结构</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">典型 Change 目录</span>
+        </div>
+        <pre><code>changes/
+└── add-oauth-github/           <span class="cmnt"># 变更名称（语义化）</span>
+    ├── proposal.md             <span class="cmnt"># 提案：为什么做这件事</span>
+    ├── spec.md                 <span class="cmnt"># 规格：做什么（行为定义）</span>
+    ├── technical-design.md     <span class="cmnt"># 技术设计：怎么做</span>
+    └── tasks.md                <span class="cmnt"># 任务清单：可执行的步骤</span></code></pre>
+      </div>
+
+      <h3>各文档职责</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>文档</th>
+              <th>回答的问题</th>
+              <th>主要内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>proposal.md</code></td>
+              <td>为什么要做这个变更？</td>
+              <td>动机、背景、目标、范围</td>
+            </tr>
+            <tr>
+              <td><code>spec.md</code></td>
+              <td>系统应该如何行为？</td>
+              <td>需求、场景、约束条件</td>
+            </tr>
+            <tr>
+              <td><code>technical-design.md</code></td>
+              <td>如何技术实现？</td>
+              <td>架构决策、接口设计、技术选型</td>
+            </tr>
+            <tr>
+              <td><code>tasks.md</code></td>
+              <td>具体做哪些步骤？</td>
+              <td>可勾选的实现任务清单</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Proposal 示例</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">changes/add-oauth-github/proposal.md</span>
+        </div>
+        <pre><code><span class="kw"># 提案：添加 GitHub OAuth 登录</span>
+
+<span class="kw">## 动机</span>
+
+当前用户注册流程需要填写邮箱和密码，转化率较低。
+调研显示 68% 的目标用户有 GitHub 账号。
+
+<span class="kw">## 目标</span>
+
+- 提供 GitHub OAuth 一键登录选项
+- 减少注册步骤，提升转化率
+- 自动获取用户的头像和用户名
+
+<span class="kw">## 范围</span>
+
+**包含：**
+- GitHub OAuth 2.0 授权流程
+- 用户账号关联/创建逻辑
+- 登录后重定向处理
+
+**不包含：**
+- 其他 OAuth 提供商（后续 Change 处理）
+- 账号解绑功能
+
+<span class="kw">## 成功标准</span>
+
+用户可以通过点击 "使用 GitHub 登录" 完成整个登录流程，
+无需填写邮箱密码，用时不超过 3 个点击。</code></pre>
+      </div>
+
+      <h2 id="delta-specs">Delta Specs：增量规格</h2>
+
+      <p>
+        Delta Specs 是 OpenSpec 处理存量代码的核心创新。
+        当修改已有规格时，不需要重写整个规格文档，只需标注"变化了什么"。
+      </p>
+
+      <h3>Delta 标记语法</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Delta Spec 标记</span>
+        </div>
+        <pre><code><span class="kw"># Delta 规格：OAuth 扩展认证</span>
+<span class="cmnt"># 基于：specs/auth/authentication.md v1.3</span>
+
+<span class="kw">## [ADDED] OAuth 登录</span>
+
+以下内容为新增：
+
+- **MUST** 支持 GitHub OAuth 2.0 授权码流程
+- **MUST** 在 OAuth 回调时创建或关联用户账号
+- **SHOULD** 自动填充用户头像和展示名
+
+<span class="kw">## [MODIFIED] 登录方式枚举</span>
+
+<span class="cmnt"># 原文：仅支持用户名/密码</span>
+<span class="kw">~~原：~~</span> 登录方式包括：用户名/密码
+
+<span class="kw">改为：</span> 登录方式包括：
+- 用户名/密码（原有）
+- GitHub OAuth（新增）
+
+<span class="kw">## [REMOVED] 已废弃的场景</span>
+
+移除场景 3（邮箱验证码登录），该功能已下线。
+
+<span class="kw">## [ADDED] 新增场景</span>
+
+<span class="kw">### 场景 4：GitHub OAuth 登录</span>
+**Given** 用户点击 "使用 GitHub 登录"
+**When** 完成 GitHub 授权
+**Then** 系统创建或关联账号
+**And** 重定向到 dashboard 页面</code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-icon">💡</div>
+        <div class="callout-content">
+          <h4>为什么用 Delta 而不是直接修改 Spec？</h4>
+          <p>在 Code Review 阶段，Delta 格式让 Reviewer 一眼就能看出"这次改了什么"，而不需要 diff 两个大文档。这在团队协作中尤为重要。</p>
+        </div>
+      </div>
+
+      <h2 id="commands">核心命令详解</h2>
+
+      <p>OpenSpec 的核心模式（Core Profile）提供 4 个命令，覆盖日常开发的 80% 场景：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>命令</th>
+              <th>触发时机</th>
+              <th>生成内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/opsx:propose</code></td>
+              <td>开始一个新功能/修改前</td>
+              <td>proposal.md + spec.md + tasks.md</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:explore</code></td>
+              <td>需求不明确，需要探索</td>
+              <td>exploration.md（问题分析文档）</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:apply</code></td>
+              <td>规格就绪，开始编码</td>
+              <td>执行 tasks.md 中的任务</td>
+            </tr>
+            <tr>
+              <td><code>/opsx:archive</code></td>
+              <td>功能完成，准备合并</td>
+              <td>将 Delta 合并入主规格</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>/opsx:propose —— 创建变更提案</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 基础用法</span>
+/opsx:propose 添加购物车商品数量限制功能
+
+<span class="cmnt"># 带更多上下文</span>
+/opsx:propose 添加购物车商品数量限制 \
+  - 单品最多 99 件 \
+  - 整个购物车最多 200 件 \
+  - 超出时显示友好提示</code></pre>
+      </div>
+
+      <h3>/opsx:explore —— 探索不明确的需求</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 当需求不清晰时，先 explore</span>
+/opsx:explore 我们需要一个"推荐系统"，但还不确定具体要什么
+
+<span class="cmnt"># Claude 会帮你厘清问题，生成澄清文档</span>
+<span class="cmnt"># 然后基于探索结果再 propose</span></code></pre>
+      </div>
+
+      <h3>/opsx:apply —— 执行实现</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 指定变更名称执行</span>
+/opsx:apply add-cart-quantity-limit
+
+<span class="cmnt"># Claude 会：</span>
+<span class="cmnt"># 1. 读取 changes/add-cart-quantity-limit/spec.md</span>
+<span class="cmnt"># 2. 读取 changes/add-cart-quantity-limit/tasks.md</span>
+<span class="cmnt"># 3. 按任务清单逐步实现，并更新勾选状态</span></code></pre>
+      </div>
+
+      <h3>/opsx:archive —— 归档变更</h3>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">Claude Code</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+        </div>
+        <pre><code><span class="cmnt"># 归档完成的变更</span>
+/opsx:archive add-cart-quantity-limit
+
+<span class="cmnt"># Claude 会：</span>
+<span class="cmnt"># 1. 将 Delta Spec 合并入 specs/ 对应文档</span>
+<span class="cmnt"># 2. 更新变更状态为 archived</span>
+<span class="cmnt"># 3. 清理临时文档</span></code></pre>
+      </div>
+
+      <h2 id="spec-format">规格文档格式规范</h2>
+
+      <p>规格文档遵循特定格式，确保 AI 能够精准解读：</p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">规格文档模板</span>
+        </div>
+        <pre><code><span class="cmnt">---
+# YAML Front Matter（必须）
+id: feature-name          # 唯一标识符
+status: draft|proposed|active|archived
+created: YYYY-MM-DD
+domain: auth|payments|ui  # 所属领域
+---</span>
+
+<span class="kw"># 规格：[功能名称]</span>
+
+<span class="kw">## 目的</span>
+<span class="cmnt"># 一段话说明这个规格存在的原因</span>
+
+<span class="kw">## 范围</span>
+<span class="cmnt"># 明确包含什么，不包含什么</span>
+
+<span class="kw">## 需求</span>
+<span class="cmnt"># 使用 RFC 2119 关键词（MUST/SHOULD/MAY）</span>
+- **MUST** 系统必须做的事情
+- **SHOULD** 建议但非强制
+- **MAY** 可选功能
+- **MUST NOT** 禁止行为
+
+<span class="kw">## 场景</span>
+<span class="cmnt"># 用 Given/When/Then 格式书写可测试场景</span>
+<span class="kw">### 场景 1：[名称]</span>
+**Given** 前置条件
+**When** 触发动作
+**Then** 期望结果</code></pre>
+      </div>
+
+      <h2 id="rfc2119">RFC 2119 关键词详解</h2>
+
+      <p>
+        OpenSpec 使用 RFC 2119 标准关键词表达需求强度，这让 AI 能精确理解每条需求的优先级：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>关键词</th>
+              <th>强度</th>
+              <th>含义</th>
+              <th>示例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MUST</code> / <code>REQUIRED</code></td>
+              <td>强制</td>
+              <td>绝对必须满足，无例外</td>
+              <td>密码 MUST 使用 bcrypt 加密</td>
+            </tr>
+            <tr>
+              <td><code>MUST NOT</code> / <code>SHALL NOT</code></td>
+              <td>强制禁止</td>
+              <td>绝对禁止，无例外</td>
+              <td>MUST NOT 在日志中记录明文密码</td>
+            </tr>
+            <tr>
+              <td><code>SHOULD</code> / <code>RECOMMENDED</code></td>
+              <td>推荐</td>
+              <td>通常应该做，有充分理由可以例外</td>
+              <td>SHOULD 支持多语言错误提示</td>
+            </tr>
+            <tr>
+              <td><code>SHOULD NOT</code></td>
+              <td>不推荐</td>
+              <td>通常不应该，有充分理由可以例外</td>
+              <td>SHOULD NOT 缓存敏感数据</td>
+            </tr>
+            <tr>
+              <td><code>MAY</code> / <code>OPTIONAL</code></td>
+              <td>可选</td>
+              <td>实现者可自行决定</td>
+              <td>MAY 提供记住登录状态选项</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warning">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-content">
+          <h4>常见错误</h4>
+          <p>避免将所有需求都写成 MUST。只有真正的硬性要求才用 MUST，这样 AI 实现时才能正确判断优先级。</p>
+        </div>
+      </div>
+
+      <h2 id="summary">本章小结</h2>
+
+      <div class="highlight-box">
+        <h3>你已学会</h3>
+        <ul>
+          <li><strong>Specs</strong>：系统行为的权威文档，按领域分类组织</li>
+          <li><strong>Changes</strong>：每次修改的完整记录，包含 proposal + spec + design + tasks</li>
+          <li><strong>Delta Specs</strong>：用 [ADDED]/[MODIFIED]/[REMOVED] 标记增量变更</li>
+          <li>4 个核心命令：propose → explore → apply → archive 的使用时机</li>
+          <li>规格文档格式：YAML front matter + 目的 + 范围 + 需求 + 场景</li>
+          <li>RFC 2119 关键词：MUST / SHOULD / MAY 的精确含义</li>
+        </ul>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter1.html" class="chapter-nav-btn prev">
+          <span class="nav-hint">← 上一章</span>
+          <span class="nav-title">入门基础</span>
+        </a>
+        <a href="chapter3.html" class="chapter-nav-btn next">
+          <span class="nav-hint">下一章 →</span>
+          <span class="nav-title">实战进阶：真实项目案例</span>
+        </a>
+      </div>
+
+    </article>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo-icon">⚡</span>
+          <span>Claude Code × OpenSpec 教程</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/Fission-AI/OpenSpec" target="_blank">OpenSpec GitHub</a>
+          <a href="index.html">返回首页</a>
+        </div>
+      </div>
+      <p class="footer-copy">基于 OpenSpec 开源项目整理 · 仅供学习参考</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
